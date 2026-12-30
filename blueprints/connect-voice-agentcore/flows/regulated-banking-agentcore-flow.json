@@ -1,0 +1,224 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "11111111-1111-4111-8111-111111111101",
+  "Metadata": {
+    "entryPointPosition": { "x": 40, "y": 40 },
+    "ActionMetadata": {
+      "11111111-1111-4111-8111-111111111101": { "Position": { "x": 88, "y": 100 } },
+      "11111111-1111-4111-8111-111111111102": { "Position": { "x": 280, "y": 100 } },
+      "11111111-1111-4111-8111-111111111103": { "Position": { "x": 480, "y": 100 } },
+      "11111111-1111-4111-8111-111111111104": { "Position": { "x": 700, "y": 100 } },
+      "11111111-1111-4111-8111-111111111105": { "Position": { "x": 920, "y": 100 } },
+      "11111111-1111-4111-8111-111111111106": { "Position": { "x": 1140, "y": 40 } },
+      "11111111-1111-4111-8111-111111111107": { "Position": { "x": 1140, "y": 160 } },
+      "11111111-1111-4111-8111-111111111108": { "Position": { "x": 1140, "y": 280 } },
+      "11111111-1111-4111-8111-111111111109": { "Position": { "x": 1360, "y": 40 } },
+      "11111111-1111-4111-8111-111111111110": { "Position": { "x": 1360, "y": 160 } },
+      "11111111-1111-4111-8111-111111111111": { "Position": { "x": 1360, "y": 280 } },
+      "11111111-1111-4111-8111-111111111112": { "Position": { "x": 1580, "y": 160 } }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111101",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Parameters": { "FlowLoggingBehavior": "Enabled" },
+      "Transitions": { "NextAction": "11111111-1111-4111-8111-111111111102" }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111102",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "This call is handled in Sydney. Do not speak card numbers or tax file numbers. How can I help?"
+      },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111103",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111103",
+      "Type": "GetParticipantInput",
+      "Parameters": {
+        "Text": "Please describe your request.",
+        "StoreInput": "False",
+        "InputTimeLimitSeconds": "8"
+      },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111104",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111107",
+            "ErrorType": "InputTimeLimitExceeded"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111104",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "utterance": "$.StoredCustomerInput",
+          "confidence": "0.90"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111105",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111105",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:ap-southeast-2:000000000000:function:anvil-connect-bridge",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "utterance": "$.Attributes.utterance",
+          "confidence": "$.Attributes.confidence"
+        },
+        "ResponseValidation": { "ResponseType": "STRING_MAP" }
+      },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111106",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111106",
+      "Type": "Compare",
+      "Parameters": { "ComparisonValue": "$.External.decision" },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111109",
+        "Conditions": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111109",
+            "Condition": { "Operator": "Equals", "Operands": ["CONTINUE"] }
+          },
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111107",
+            "Condition": { "Operator": "Equals", "Operands": ["STEP_UP"] }
+          },
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "Condition": { "Operator": "Equals", "Operands": ["TRANSFER_HUMAN"] }
+          },
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "Condition": { "Operator": "Equals", "Operands": ["DENY"] }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111107",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": { "QueueId": "regulated-step-up" },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111110",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111108",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111108",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": { "QueueId": "$.External.queue" },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111110",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111112",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111109",
+      "Type": "MessageParticipant",
+      "Parameters": { "Text": "$.External.redacted_utterance" },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111112",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111112",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111110",
+      "Type": "TransferContactToQueue",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111112",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111111",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111111",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111111",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "All specialists are busy. A callback will be arranged. Goodbye."
+      },
+      "Transitions": {
+        "NextAction": "11111111-1111-4111-8111-111111111112",
+        "Errors": [
+          {
+            "NextAction": "11111111-1111-4111-8111-111111111112",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "11111111-1111-4111-8111-111111111112",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}

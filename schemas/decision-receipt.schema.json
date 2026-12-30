@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvil.local/schemas/decision-receipt.schema.json",
+  "title": "anvil decision receipt",
+  "type": "object",
+  "required": [
+    "schema",
+    "receipt_id",
+    "trace_id",
+    "span_id",
+    "timestamp_unix_ns",
+    "blueprint",
+    "decision",
+    "reason_codes",
+    "session_id",
+    "actor_id",
+    "region",
+    "otel",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema": { "const": "anvil.decision.receipt.v1" },
+    "region": { "const": "ap-southeast-2" },
+    "reason_codes": { "type": "array", "items": { "type": "string" } },
+    "otel": {
+      "type": "object",
+      "required": ["service.name", "cloud.region"],
+      "properties": {
+        "service.name": { "const": "anvil" },
+        "cloud.region": { "const": "ap-southeast-2" }
+      }
+    }
+  }
+}
