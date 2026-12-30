@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvil.local/schemas/mcp-tools.schema.json",
+  "title": "AgentCore Gateway MCP tool list",
+  "type": "array",
+  "minItems": 4,
+  "items": {
+    "type": "object",
+    "required": ["name", "description", "inputSchema"],
+    "properties": {
+      "name": {
+        "enum": [
+          "create_beneficiary",
+          "lock_fx_quote",
+          "initiate_transfer",
+          "get_wallet_balances"
+        ]
+      },
+      "description": { "type": "string" },
+      "inputSchema": { "type": "object" }
+    }
+  }
+}
